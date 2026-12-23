@@ -1,0 +1,130 @@
+<section class="pf-catalog-page fade-in">
+  <div class="pf-container">
+    <nav class="pf-breadcrumb">
+      <a routerLink="/">Início</a>
+      <span>/</span>
+      <strong>Catálogo de Produtos</strong>
+    </nav>
+
+    <div class="pf-catalog-layout">
+      <!-- Barra Lateral de Filtros -->
+      <aside class="pf-filters">
+        <div class="pf-filters__top">
+          <h2>FILTROS</h2>
+          <button type="button" (click)="limparFiltros()">Limpar</button>
+        </div>
+
+        <div class="pf-filter-group">
+          <h3>CATEGORIA</h3>
+          <ul class="pf-cat-list">
+            @for (cat of categoriasFiltro; track cat.slug) {
+              <li [class.is-sub]="cat.subcategoria">
+                <label>
+                  <input
+                    type="radio"
+                    name="categoria"
+                    [checked]="categoriaSelecionada() === cat.slug"
+                    (change)="categoriaSelecionada.set(cat.slug)"
+                  />
+                  <span>{{ cat.label }}</span>
+                </label>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="pf-filter-group">
+          <h3>TAMANHO / NUMERAÇÃO</h3>
+          <div class="pf-size-grid">
+            @for (tam of tamanhosOpcoes; track tam) {
+              <button
+                type="button"
+                class="pf-size-btn"
+                [class.active]="tamanhoSelecionado() === tam"
+                (click)="tamanhoSelecionado.set(tam)">
+                {{ tam }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="pf-filter-group">
+          <h3>COR</h3>
+          <div class="pf-color-row">
+            @for (c of coresPalette; track c.nome) {
+              <button
+                type="button"
+                class="pf-color-dot"
+                [class.active]="corSelecionada() === c.nome"
+                [style.background-color]="c.hex"
+                [title]="c.nome"
+                (click)="corSelecionada.set(corSelecionada() === c.nome ? '' : c.nome)">
+              </button>
+            }
+          </div>
+          <small class="pf-selected-color">
+            Selecionada: <strong>{{ corSelecionada() || 'Todas' }}</strong>
+          </small>
+        </div>
+
+        <div class="pf-filter-group">
+          <div class="pf-price-header">
+            <h3>Preço Máximo</h3>
+            <strong>{{ precoMaximo() | currency:'BRL' }}</strong>
+          </div>
+          <input
+            type="range"
+            min="50"
+            max="600"
+            step="10"
+            [ngModel]="precoMaximo()"
+            (ngModelChange)="precoMaximo.set(+$event)"
+          />
+          <div class="pf-price-scale">
+            <span>R$ 50</span>
+            <span>R$ 600</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Área Principal de Produtos -->
+      <div class="pf-catalog-main">
+        <div class="pf-toolbar">
+          <p><strong>{{ produtosFiltrados().length }}</strong> produtos encontrados</p>
+          <div class="pf-sort">
+            <label for="ordenar">Ordenar por:</label>
+            <select id="ordenar" [ngModel]="ordenacao()" (ngModelChange)="ordenacao.set($event)">
+              <option value="destaques">Destaques</option>
+              <option value="menor-preco">Menor preço</option>
+              <option value="maior-preco">Maior preço</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pf-grid">
+          @for (prod of produtosFiltrados(); track prod.id) {
+            <article class="pf-card">
+              <div class="pf-card__img">
+                <img [src]="prod.imagens[0] || 'assets/images/placeholder-fitness.jpg'" [alt]="prod.nome" />
+              </div>
+              <div class="pf-card__body">
+                <span class="pf-card__cat">{{ prod.categoriaNome }}</span>
+                <h3>{{ prod.nome }}</h3>
+                <div class="pf-card__price">
+                  <strong>{{ (prod.precoPromocional ?? prod.precoVenda) | currency:'BRL' }}</strong>
+                  @if (prod.precoPromocional) {
+                    <del>{{ prod.precoVenda | currency:'BRL' }}</del>
+                  }
+                </div>
+                <div class="pf-card__btns">
+                  <a [routerLink]="['/produto', prod.slug]" class="btn-det">Detalhes</a>
+                  <button type="button" class="btn-buy" (click)="comprarVariacaoInicial(prod)">Comprar</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

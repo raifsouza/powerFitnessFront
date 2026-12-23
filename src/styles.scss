@@ -1,1 +1,71 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --pf-offwhite: #FAF7F8;
+  --pf-blush: #F2DCE4;
+  --pf-rose: #C85A91;
+  --pf-plum: #8A2256;
+  --pf-wine: #4A112D;
+  --pf-white: #FFFFFF;
+  --pf-border: rgba(74, 17, 45, 0.10);
+  --pf-navbar-height: 76px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--pf-offwhite);
+  color: var(--pf-wine);
+  font-family: 'Inter', sans-serif;
+  padding-top: var(--pf-navbar-height); // Compensa a navbar fixa para não cobrir o conteúdo
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.monogram-glow {
+  background: radial-gradient(circle at 30% 30%, #C85A91 0%, #8A2256 48%, #4A112D 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF7F8;
+}
+::-webkit-scrollbar-thumb {
+  background: #F2DCE4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C85A91;
+}
+
+.pf-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}

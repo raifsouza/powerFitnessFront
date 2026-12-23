@@ -1,0 +1,9 @@
+.pf-app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-app-main {
+  flex: 1;
+}

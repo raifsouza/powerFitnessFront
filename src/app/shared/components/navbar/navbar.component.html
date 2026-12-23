@@ -1,0 +1,70 @@
+<header class="pf-navbar">
+  <div class="pf-container pf-navbar__inner">
+    <!-- Marca -->
+    <a routerLink="/" class="pf-brand">
+      <span class="pf-brand__badge font-editorial">PF</span>
+      <span class="pf-brand__text">PF <span class="pf-brand__dot">•</span> POWER FITNESS</span>
+    </a>
+
+    <!-- Navegação -->
+    <nav class="pf-nav-links" aria-label="Categorias principais">
+      <a routerLink="/catalogo" [queryParams]="{ destaque: true }" routerLinkActive="active">Novidades</a>
+      <a routerLink="/catalogo" [queryParams]="{ categoria: 'roupas-fitness' }" routerLinkActive="active">Feminino</a>
+      <a routerLink="/catalogo" [queryParams]="{ categoria: 'calcados-fitness' }" routerLinkActive="active">Calçados</a>
+      <a routerLink="/catalogo" [queryParams]="{ categoria: 'acessorios-fitness' }" routerLinkActive="active">Acessórios</a>
+    </nav>
+
+    @if (isAdmin()) {
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="pf-admin-link">
+          Painel Admin
+        </a>
+      }
+
+      <!-- <a [routerLink]="authService.isAuthenticated() ? '/minha-conta' : '/login'" class="pf-user-btn">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"></path>
+        </svg>
+        <span>{{ authService.userName() || 'Entrar' }}</span>
+      </a> -->
+
+    <!-- Busca + Ações -->
+    <div class="pf-nav-actions">
+      <form class="pf-search" (ngSubmit)="buscar()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          type="text"
+          name="q"
+          [ngModel]="termoBusca()"
+          (ngModelChange)="termoBusca.set($event)"
+          placeholder="Buscar leggings, tops..."
+        />
+      </form>
+
+      <a routerLink="/minha-conta/favoritos" class="pf-icon-btn" title="Favoritos" aria-label="Favoritos">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9z"/>
+        </svg>
+      </a>
+
+      <a [routerLink]="authService.isAuthenticated() ? '/minha-conta' : '/login'" class="pf-user-btn">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"></path>
+      </svg>
+        <span>{{ authService.displayName() || 'Entrar' }}</span>
+      </a>
+
+      <a routerLink="/sacola" class="pf-bag-btn" aria-label="Sacola de compras">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 7h12l1 13H5L6 7z"></path>
+          <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+        </svg>
+        <span class="pf-bag-btn__count">{{ cartService.totalItens() }}</span>
+      </a>
+    </div>
+  </div>
+</header>

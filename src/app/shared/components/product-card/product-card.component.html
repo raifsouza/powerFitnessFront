@@ -1,0 +1,62 @@
+<article class="pf-pcard">
+  <div class="pf-pcard__media">
+    @if (badge) {
+      <span class="pf-pcard__badge">{{ badge }}</span>
+    }
+
+    <img
+      [src]="produto.imagens[0] || 'assets/images/placeholder-fitness.jpg'"
+      [alt]="produto.nome"
+    />
+
+    @if (cores.length > 0) {
+      <div class="pf-pcard__swatches">
+        @for (c of cores; track c.nome) {
+          <button
+            type="button"
+            class="pf-pcard__swatch"
+            [class.active]="corSelecionada === c.nome"
+            [style.background-color]="c.hex"
+            [title]="c.nome"
+            (click)="selecionarCor(c.nome)">
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="pf-pcard__body">
+    <span class="pf-pcard__cat">{{ produto.categoriaNome }}</span>
+    <h3>{{ produto.nome }}</h3>
+
+    <div class="pf-pcard__price">
+      <strong>{{ (produto.precoPromocional ?? produto.precoVenda) | currency:'BRL' }}</strong>
+      @if (produto.precoPromocional) {
+        <del>{{ produto.precoVenda | currency:'BRL' }}</del>
+      }
+    </div>
+
+    @if (tamanhos.length > 0) {
+      <div class="pf-pcard__sizes">
+        @for (t of tamanhos; track t) {
+          <button
+            type="button"
+            class="pf-pcard__size"
+            [class.active]="tamanhoSelecionado === t"
+            (click)="selecionarTamanho(t)">
+            {{ t }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="pf-pcard__actions">
+      <a [routerLink]="['/produto', produto.slug]" class="pf-pcard__btn pf-pcard__btn--outline">
+        Detalhes
+      </a>
+      <button type="button" class="pf-pcard__btn pf-pcard__btn--solid" (click)="comprar()">
+        Comprar
+      </button>
+    </div>
+  </div>
+</article>

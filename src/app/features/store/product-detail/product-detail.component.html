@@ -1,0 +1,157 @@
+<section class="pf-detail-page fade-in">
+  <div class="pf-container">
+    <nav class="pf-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Início</a>
+      <span>/</span>
+      <a routerLink="/catalogo">Catálogo</a>
+      @if (produto(); as p) {
+        <span>/</span>
+        <strong>{{ p.nome }}</strong>
+      }
+    </nav>
+
+    @if (carregando()) {
+      <div class="pf-detail-loading">A carregar detalhes do produto...</div>
+    } @else if (produto(); as p) {
+      <div class="pf-detail-card">
+        <!-- Miniaturas Laterais -->
+        <div class="pf-thumbs" role="list" aria-label="Galeria de miniaturas">
+          @for (img of p.imagens; track img; let i = $index) {
+            <button
+              type="button"
+              class="pf-thumb"
+              [class.active]="imagemAtiva() === i"
+              (click)="selecionarImagem(i)">
+              <img [src]="img" [alt]="p.nome + ' - vista ' + (i + 1)" />
+            </button>
+          }
+        </div>
+
+        <!-- Imagem Principal -->
+        <div class="pf-main-photo">
+          <span class="pf-badge">MAIS VENDIDO</span>
+          <img
+            [src]="p.imagens[imagemAtiva()] || 'assets/images/placeholder-fitness.jpg'"
+            [alt]="p.nome"
+          />
+        </div>
+
+        <!-- Informações, Variações, Frete e Descrição -->
+        <div class="pf-info">
+          <div class="pf-meta-top">
+            <span class="pf-brand-label">{{ p.marca | uppercase }}</span>
+            <span class="pf-sku-label">SKU: {{ variacaoAtual()?.sku || p.skuBase }}</span>
+          </div>
+
+          <h1>{{ p.nome }}</h1>
+
+          <div class="pf-price-box">
+            <div class="pf-price-main">
+              <strong>{{ precoAtual() | currency:'BRL' }}</strong>
+              @if (p.precoPromocional) {
+                <del>{{ p.precoVenda | currency:'BRL' }}</del>
+              }
+            </div>
+            <small>
+              ou {{ precoAtual() * 0.95 | currency:'BRL' }} à vista no PIX (5% OFF) •
+              ou 6x de {{ precoAtual() / 6 | currency:'BRL' }} sem juros
+            </small>
+          </div>
+
+          <!-- Cor -->
+          @if (coresDisponiveis.length > 0) {
+            <div class="pf-attr-block">
+              <label>COR: <strong>{{ corSelecionada() | uppercase }}</strong></label>
+              <div class="pf-pill-list">
+                @for (cor of coresDisponiveis; track cor) {
+                  <button
+                    type="button"
+                    class="pf-choice-pill"
+                    [class.active]="corSelecionada() === cor"
+                    (click)="selecionarCor(cor)">
+                    {{ cor }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Tamanho / Numeração -->
+          @if (tamanhosDisponiveis.length > 0) {
+            <div class="pf-attr-block">
+              <div class="pf-attr-header">
+                <label>TAMANHO: <strong>{{ tamanhoSelecionado() }}</strong></label>
+                <span class="pf-stock-ok">• {{ estoqueAtual() }} unidades em estoque</span>
+              </div>
+              <div class="pf-pill-list">
+                @for (tam of tamanhosDisponiveis; track tam) {
+                  <button
+                    type="button"
+                    class="pf-size-box"
+                    [class.active]="tamanhoSelecionado() === tam"
+                    (click)="selecionarTamanho(tam)">
+                    {{ tam }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Quantidade -->
+          <div class="pf-qty-row">
+            <span>Quantidade:</span>
+            <div class="pf-qty-control">
+              <button type="button" (click)="alterarQuantidade(-1)" aria-label="Diminuir quantidade">-</button>
+              <strong>{{ quantidade() }}</strong>
+              <button type="button" (click)="alterarQuantidade(1)" aria-label="Aumentar quantidade">+</button>
+            </div>
+            @if (adicionadoAviso()) {
+              <span class="pf-added-toast">Adicionado à sacola</span>
+            }
+          </div>
+
+          <!-- Ações Principais -->
+          <div class="pf-cta-row">
+            <button type="button" class="btn-add" (click)="adicionarAoCarrinho(false)">
+              ADICIONAR AO CARRINHO
+            </button>
+            <button type="button" class="btn-now" (click)="adicionarAoCarrinho(true)">
+              COMPRAR AGORA
+            </button>
+          </div>
+
+          <!-- Frete e Prazo -->
+          <div class="pf-shipping-box">
+            <label for="cepInput">Calcular Frete e Prazo</label>
+            <div class="pf-shipping-form">
+              <input
+                id="cepInput"
+                type="text"
+                [ngModel]="cep()"
+                (ngModelChange)="cep.set($event)"
+                placeholder="00000-000"
+              />
+              <button type="button" (click)="cotarFrete()">Calcular</button>
+            </div>
+
+            @for (op of opcoesFrete(); track op.servico) {
+              <div
+                class="pf-shipping-result"
+                [class.selected]="freteSelecionado()?.servico === op.servico"
+                (click)="freteSelecionado.set(op)">
+                <span>{{ op.transportadora }} {{ op.servico }} ({{ op.prazoDias }} dias úteis)</span>
+                <strong>{{ op.valor === 0 ? 'Grátis' : (op.valor | currency:'BRL') }}</strong>
+              </div>
+            }
+          </div>
+
+          <!-- Detalhes da Peça -->
+          <div class="pf-desc-box">
+            <h2>DETALHES DA PEÇA</h2>
+            <p>{{ p.descricao }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,156 @@
+.pf-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--pf-navbar-height);
+  background: rgba(250, 247, 248, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--pf-border);
+  z-index: 1000;
+
+  &__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+}
+
+.pf-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--pf-wine);
+
+  &__badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #8A2256 0%, #4A112D 100%);
+    color: var(--pf-white);
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  &__text {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  &__dot {
+    color: var(--pf-rose);
+  }
+}
+
+.pf-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+
+  a {
+    text-decoration: none;
+    color: var(--pf-wine);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color 0.2s;
+
+    &:hover,
+    &.active {
+      color: var(--pf-plum);
+    }
+  }
+}
+
+.pf-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pf-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #F4EFF1;
+  border: 1px solid rgba(74, 17, 45, 0.08);
+  border-radius: 9999px;
+  padding: 8px 16px;
+  width: 220px;
+  color: rgba(74, 17, 45, 0.55);
+
+  input {
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    font-size: 12.5px;
+    color: var(--pf-wine);
+
+    &::placeholder {
+      color: rgba(74, 17, 45, 0.45);
+    }
+  }
+}
+
+.pf-icon-btn,
+.pf-user-btn,
+.pf-bag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--pf-wine);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--pf-plum);
+  }
+}
+
+.pf-bag-btn__count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--pf-plum);
+  color: var(--pf-white);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-admin-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: var(--pf-plum);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &.active {
+    opacity: 0.92;
+  }
+}
+
+@media (max-width: 960px) {
+  .pf-nav-links,
+  .pf-search {
+    display: none;
+  }
+}

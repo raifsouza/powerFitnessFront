@@ -1,0 +1,385 @@
+ <section class="pf-checkout-page fade-in">
+      <div class="pf-container">
+        <!-- Stepper -->
+        <div class="pf-stepper-card">
+          @for (s of etapas; track s.num) {
+            <div class="pf-step" [class.active]="etapaAtual() === s.num" [class.done]="etapaAtual() > s.num">
+              <span class="pf-step__circle">{{ etapaAtual() > s.num ? '✓' : s.num }}</span>
+              <span>{{ s.num }}. {{ s.titulo }}</span>
+            </div>
+          }
+        </div>
+
+        @if (etapaAtual() < 4) {
+          <div class="pf-checkout-grid">
+            <div class="pf-main-panel">
+              <!-- ETAPA 1: SACOLA & CUPOM -->
+              @if (etapaAtual() === 1) {
+                <div class="pf-panel-header">
+                  <h2>Itens na Sacola</h2>
+                  <a routerLink="/catalogo" class="pf-link-rose">+ Adicionar mais peças</a>
+                </div>
+
+                @for (item of cartService.itens(); track item.variacaoId) {
+                  <div class="pf-bag-item">
+                    <img [src]="item.imagem || 'assets/images/placeholder-fitness.jpg'" [alt]="item.nomeProduto" />
+                    <div class="pf-bag-item__info">
+                      <small>{{ item.sku }}</small>
+                      <h3>{{ item.nomeProduto }}</h3>
+                      <p>Cor: {{ item.cor || 'Padrão' }} • Tamanho: {{ item.tamanho || 'Único' }}</p>
+                      <strong>{{ item.precoUnitario | currency:'BRL' }} / un.</strong>
+                    </div>
+                    <div class="pf-qty-box">
+                      <button type="button" (click)="cartService.alterarQuantidade(item.variacaoId, item.quantidade - 1)">-</button>
+                      <span>{{ item.quantidade }}</span>
+                      <button type="button" (click)="cartService.alterarQuantidade(item.variacaoId, item.quantidade + 1)">+</button>
+                    </div>
+                    <button type="button" class="pf-remove-btn" (click)="cartService.removerItem(item.variacaoId)">Remover</button>
+                  </div>
+                }
+              }
+
+              <!-- ETAPA 2: ENDEREÇO & FRETE -->
+              @if (etapaAtual() === 2) {
+                <div class="pf-panel-header">
+                  <div>
+                    <h2>Endereço de Entrega</h2>
+                    <p class="pf-sub">
+                      Cliente: <strong>{{ authService.displayName() || authService.userName() || 'Cliente' }}</strong> •
+                      Origem da loja: <strong>Marambaia, Belém/PA (CEP 66615-080)</strong>
+                    </p>
+                  </div>
+                  <button type="button" class="pf-link-rose" (click)="etapaAtual.set(1)">← Voltar à sacola</button>
+                </div>
+
+                <div class="pf-origin-banner">
+                  <strong>Entrega gratuita para Marambaia</strong> • Entrega para <strong>Belém e região em até 4h</strong>.
+                </div>
+
+                @if (enderecos().length > 0) {
+                  <div class="pf-address-header">
+                    <h3 class="pf-sub-title">SEUS ENDEREÇOS CADASTRADOS</h3>
+                    <button
+                      type="button"
+                      class="pf-btn-outline-sm"
+                      (click)="alternarFormNovoEndereco()"
+                    >
+                      {{ mostrarFormEndereco() ? 'Cancelar novo endereço' : '+ Cadastrar novo endereço' }}
+                    </button>
+                  </div>
+
+                  <div class="pf-address-grid">
+                    @for (end of enderecos(); track end.id) {
+                      <div
+                        class="pf-address-card"
+                        [class.selected]="enderecoSelecionadoId() === end.id"
+                        (click)="selecionarEndereco(end)">
+                        <div class="pf-address-card__top">
+                          <strong>{{ end.identificacao }}</strong>
+                          @if (end.principal) {
+                            <span class="pf-badge-principal">Principal</span>
+                          }
+                        </div>
+                        <p>{{ end.logradouro }}, {{ end.numero }} {{ end.complemento ? '- ' + end.complemento : '' }}</p>
+                        <p>{{ end.bairro }} • {{ end.cidade }}/{{ end.estado }}</p>
+                        <strong class="pf-cep-text">CEP: {{ end.cep }}</strong>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="pf-empty-address-hint">
+                    Você ainda não possui endereço cadastrado. Preencha o formulário abaixo para continuar.
+                  </div>
+                }
+
+                @if (mostrarFormEndereco() || enderecos().length === 0) {
+                  <form class="pf-new-address-form" (ngSubmit)="salvarNovoEndereco()">
+                    <h4>Novo Endereço de Entrega</h4>
+
+                    @if (erroEndereco()) {
+                      <div class="pf-alert-error">{{ erroEndereco() }}</div>
+                    }
+
+                    <div class="pf-grid-2">
+                      <div class="pf-field">
+                        <label>Identificação *</label>
+                        <input
+                          type="text"
+                          name="identificacao"
+                          [(ngModel)]="novoEndereco.identificacao"
+                          placeholder="Ex.: Casa, Trabalho"
+                          required
+                        />
+                      </div>
+                      <div class="pf-field">
+                        <label>CEP (Belém e região) *</label>
+                        <input
+                          type="text"
+                          name="cep"
+                          inputmode="numeric"
+                          maxlength="9"
+                          [ngModel]="novoEndereco.cep"
+                          (input)="onNovoEnderecoCepInput($event)"
+                          placeholder="66000-000"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div class="pf-grid-3-1">
+                      <div class="pf-field">
+                        <label>Logradouro / Rua *</label>
+                        <input
+                          type="text"
+                          name="logradouro"
+                          [(ngModel)]="novoEndereco.logradouro"
+                          placeholder="Av. / Rua / Travessa"
+                          required
+                        />
+                      </div>
+                      <div class="pf-field">
+                        <label>Número *</label>
+                        <input
+                          type="text"
+                          name="numero"
+                          [(ngModel)]="novoEndereco.numero"
+                          placeholder="Ex.: 123"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div class="pf-grid-2">
+                      <div class="pf-field">
+                        <label>Bairro *</label>
+                        <input
+                          type="text"
+                          name="bairro"
+                          [(ngModel)]="novoEndereco.bairro"
+                          placeholder="Ex.: Marambaia, Marco, Batista Campos"
+                          required
+                        />
+                      </div>
+                      <div class="pf-field">
+                        <label>Complemento</label>
+                        <input
+                          type="text"
+                          name="complemento"
+                          [(ngModel)]="novoEndereco.complemento"
+                          placeholder="Apto, bloco, referência..."
+                        />
+                      </div>
+                    </div>
+
+                    <div class="pf-grid-2">
+                      <div class="pf-field">
+                        <label>Cidade *</label>
+                        <input type="text" name="cidade" [(ngModel)]="novoEndereco.cidade" required />
+                      </div>
+                      <div class="pf-field">
+                        <label>Estado *</label>
+                        <input type="text" name="estado" maxlength="2" [(ngModel)]="novoEndereco.estado" required />
+                      </div>
+                    </div>
+
+                    <label class="pf-check-inline">
+                      <input type="checkbox" name="principal" [(ngModel)]="novoEndereco.principal" />
+                      Definir como endereço principal
+                    </label>
+
+                    <div class="pf-form-actions">
+                      <button type="submit" class="pf-btn-save-addr" [disabled]="salvandoEndereco()">
+                        {{ salvandoEndereco() ? 'Salvando endereço...' : 'Salvar e usar este endereço' }}
+                      </button>
+                    </div>
+                  </form>
+                }
+
+                @if (erroFrete()) {
+                  <div class="pf-alert-error">{{ erroFrete() }}</div>
+                }
+
+                <h3 class="pf-sub-title">MÉTODO DE ENVIO (BELÉM E REGIÃO — ATÉ 4H)</h3>
+                @if (calculandoFrete()) {
+                  <p class="pf-sub">Calculando frete a partir do CEP 66615-080...</p>
+                }
+                <div class="pf-shipping-grid">
+                  @for (op of opcoesFrete(); track op.servico) {
+                    <div
+                      class="pf-shipping-option"
+                      [class.selected]="freteSelecionado()?.servico === op.servico"
+                      (click)="freteSelecionado.set(op)">
+                      <div>
+                        <strong>{{ op.transportadora }} {{ op.servico }}</strong>
+                        <p>Entrega em até 4h</p>
+                      </div>
+                      <strong class="pf-frete-val">{{ op.valor === 0 ? 'Grátis' : (op.valor | currency:'BRL') }}</strong>
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- ETAPA 3: PAGAMENTO -->
+              <!-- ETAPA 3: PAGAMENTO -->
+              @if (etapaAtual() === 3) {
+                <div class="pf-panel-header">
+                  <div>
+                    <h2>Finalização do Pagamento</h2>
+                    <p class="pf-sub">O pagamento não é realizado diretamente neste site.</p>
+                  </div>
+                  <button type="button" class="pf-link-rose" (click)="etapaAtual.set(2)">← Alterar entrega</button>
+                </div>
+
+                <div class="pf-pix-box" style="display: block;">
+                  <div class="pf-pix-details">
+                    <span class="pf-reserve-pill">🔒 Ambiente Seguro • InfinitePay</span>
+                    <h3 style="margin-top: 12px;">Você será redirecionado para concluir o pagamento</h3>
+                    <p>
+                      Ao clicar em <strong>Ir para Pagamento na InfinitePay</strong>, seu pedido será registrado
+                      e você será levado para a página oficial da <strong>InfinitePay</strong>, onde poderá
+                      escolher pagar com <strong>PIX</strong> ou <strong>Cartão de Crédito</strong> com total segurança.
+                    </p>
+
+                    <div class="pf-origin-banner" style="margin: 16px 0;">
+                      <strong>Como funciona após o pagamento:</strong>
+                      assim que a transação for concluída, você retornará automaticamente para esta página
+                      com a confirmação do seu pedido.
+                    </div>
+
+                    <ul style="margin: 0; padding-left: 18px; line-height: 1.7; font-size: 0.92rem;">
+                      <li><strong>Reserva garantida:</strong> seus itens ficam reservados por 15 minutos enquanto você conclui o pagamento.</li>
+                      <li><strong>Dados protegidos:</strong> nenhum dado do seu cartão é digitado ou armazenado em nosso site.</li>
+                      <li><strong>Confirmação automática:</strong> assim que a InfinitePay aprovar, o status do pedido é atualizado automaticamente.</li>
+                    </ul>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- RESUMO DO PEDIDO -->
+            <aside class="pf-summary-card">
+              <h2>RESUMO DO PEDIDO</h2>
+
+              <div class="pf-coupon-block">
+                <label>Calcular Frete (Belém e região)</label>
+                <div class="pf-coupon-row">
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="9"
+                    [ngModel]="cepDigitado()"
+                    (input)="onCepFreteInput($event)"
+                    placeholder="66000-000"
+                  />
+                  <button type="button" (click)="calcularFretePorCepDigitado()">Calcular</button>
+                </div>
+                <small class="pf-hint">Grátis para Marambaia • Belém e região em até 4h</small>
+              </div>
+
+              <div class="pf-coupon-block">
+                <label>Cupom Promocional</label>
+                <div class="pf-coupon-row">
+                  <input
+                    type="text"
+                    [ngModel]="codigoCupom()"
+                    (ngModelChange)="codigoCupom.set($event)"
+                    placeholder="CÓDIGO DO CUPOM"
+                  />
+                  <button type="button" [disabled]="validandoCupom()" (click)="aplicarCupom()">
+                    {{ validandoCupom() ? '...' : 'Aplicar' }}
+                  </button>
+                  @if (cupomAplicado()) {
+                    <button type="button" class="pf-coupon-clear" (click)="removerCupom()">✕</button>
+                  }
+                </div>
+                @if (erroCupom()) {
+                  <small class="pf-coupon-error">{{ erroCupom() }}</small>
+                }
+              </div>
+
+              <div class="pf-summary-lines">
+                <div>
+                  <span>Subtotal ({{ cartService.totalItens() }} itens)</span>
+                  <strong>{{ subtotal() | currency:'BRL' }}</strong>
+                </div>
+                @if (descontoCupom() > 0 && cupomAplicado(); as cupom) {
+                  <div class="text-success">
+                    <span>Cupom ({{ cupom.codigo }})</span>
+                    <strong>- {{ descontoCupom() | currency:'BRL' }}</strong>
+                  </div>
+                }
+                <div>
+                  <span>Frete ({{ freteSelecionado()?.servico || 'A calcular' }})</span>
+                  <strong>
+                    @if (freteSelecionado(); as frete) {
+                      {{ frete.valor === 0 ? 'Grátis' : (frete.valor | currency:'BRL') }}
+                    } @else {
+                      A calcular
+                    }
+                  </strong>
+                </div>
+              </div>
+
+              <div class="pf-summary-total">
+                <span>Total</span>
+                <strong>{{ totalFinal() | currency:'BRL' }}</strong>
+              </div>
+
+              @if (etapaAtual() === 1) {
+                <button type="button" class="pf-primary-action" [disabled]="cartService.itens().length === 0" (click)="avancarParaEntrega()">
+                  CONTINUAR PARA ENTREGA →
+                </button>
+              } @else if (etapaAtual() === 2) {
+                <button type="button" class="pf-primary-action" [disabled]="!freteSelecionado() || !!erroFrete() || !enderecoSelecionadoId()" (click)="etapaAtual.set(3)">
+                  IR PARA PAGAMENTO →
+                </button>
+              } @else if (etapaAtual() === 3) {
+                @if (erroCheckout()) {
+                  <div class="pf-alert-error">{{ erroCheckout() }}</div>
+                }
+                <button
+                  type="button"
+                  class="pf-primary-action pf-primary-action--rose"
+                  [disabled]="!freteSelecionado() || enviandoPedido()"
+                  (click)="confirmarPedido()">
+                  {{ enviandoPedido() ? 'REDIRECIONANDO...' : ('IR PARA INFINITEPAY • ' + (totalFinal() | currency:'BRL')) }}
+                </button>
+                <small class="pf-hint" style="display: block; text-align: center; margin-top: 8px;">
+                  Você poderá escolher PIX ou Cartão na próxima tela.
+                </small>
+              }
+            </aside>
+          </div>
+        } @else {
+          <!-- ETAPA 4: CONFIRMAÇÃO -->
+          <div class="pf-confirm-card">
+            <div class="pf-check-circle">✓</div>
+            <span class="pf-confirm-eyebrow">PEDIDO CONFIRMADO</span>
+            <h2>Obrigada pela sua compra, {{ authService.displayName() || authService.userName() || 'Cliente' }}!</h2>
+            <p class="pf-confirm-sub">
+              Seu pedido <strong>#{{ pedidoConfirmado()?.numeroPedido || 'PF-2026-7973' }}</strong> foi registrado e já está sendo preparado.
+            </p>
+
+            <div class="pf-status-box">
+              <div class="pf-status-row">
+                <span>Status Financeiro:</span>
+                <span class="badge-green">{{ pedidoConfirmado()?.statusPagamento || 'Pendente' }}</span>
+              </div>
+              <div class="pf-status-row">
+                <span>Status Operacional:</span>
+                <span class="badge-rose">{{ pedidoConfirmado()?.statusPedido || 'Em separação' }}</span>
+              </div>
+              <div class="pf-status-row">
+                <span>Valor Total:</span>
+                <strong>{{ (pedidoConfirmado()?.valorTotal ?? totalFinal()) | currency:'BRL' }}</strong>
+              </div>
+            </div>
+
+            <div class="pf-confirm-actions">
+              <a routerLink="/minha-conta" class="pf-btn-dark">ACOMPANHAR EM MEUS PEDIDOS</a>
+              <a routerLink="/" class="pf-btn-light">VOLTAR À LOJA</a>
+            </div>
+          </div>
+        }
+      </div>
+    </section>

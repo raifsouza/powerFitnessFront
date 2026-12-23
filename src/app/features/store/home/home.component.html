@@ -1,0 +1,184 @@
+<main class="pf-home fade-in">
+  <!-- 1. HERO BANNER -->
+  <section class="pf-container pf-hero-wrapper">
+    <div class="pf-hero">
+      <div class="pf-hero__content">
+        <span class="pf-hero__pill">✦ COLEÇÃO CÁPSULA • ROSE &amp; PLUM</span>
+
+        <h1 class="pf-hero__title">
+          Seu estilo. Sua<br />
+          força.<br />
+          <span class="pf-hero__highlight">Sua evolução.</span>
+        </h1>
+
+        <p class="pf-hero__subtitle">
+          Looks de alta compressão e design sofisticado que acompanham você do treino intenso ao dia a dia com conforto absoluto.
+        </p>
+
+        <div class="pf-hero__actions">
+          <a routerLink="/catalogo" class="pf-btn pf-btn--primary">
+            CONHEÇA A COLEÇÃO →
+          </a>
+          <a href="#looks-destaque" class="pf-btn pf-btn--secondary">
+            VER DESTAQUE
+          </a>
+        </div>
+      </div>
+
+      <div class="pf-hero__media">
+        @if (heroCapaView(); as capa) {
+          <img
+            [src]="capa.imagem"
+            [alt]="capa.nome"
+          />
+          <div class="pf-hero__overlay"></div>
+
+          <a [routerLink]="capa.slug ? ['/produto', capa.slug] : ['/catalogo']" class="pf-cover-card">
+            <span class="pf-cover-card__badge font-editorial">PF</span>
+            <div>
+              <small>LOOK DA CAPA</small>
+              <strong>
+                {{ capa.nome }} • {{ capa.precoAtual | currency:'BRL' }}
+              </strong>
+            </div>
+          </a>
+        } @else {
+          <img
+            src="/assets/images/hero-powerfitness.jpg"
+            alt="Coleção Cápsula Rose e Plum PowerFitness"
+          />
+          <div class="pf-hero__overlay"></div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FAIXA DE DIFERENCIAIS -->
+  <section class="pf-container pf-benefits">
+    @for (item of diferenciais; track item.titulo) {
+      <div class="pf-benefit-card">
+        <div class="pf-benefit-card__icon">
+          <span>✦</span>
+        </div>
+        <div>
+          <h3>{{ item.titulo }}</h3>
+          <p>{{ item.subtitulo }}</p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- 3. NOSSOS LOOKS EM DESTAQUE -->
+  <section id="looks-destaque" class="pf-container pf-section">
+    <div class="pf-section__header">
+      <div>
+        <span class="pf-eyebrow">CURADORIA EXCLUSIVA</span>
+        <h2>Nossos Looks em Destaque</h2>
+      </div>
+      <a routerLink="/catalogo" class="pf-link-all">VER CATÁLOGO COMPLETO →</a>
+    </div>
+
+    @if (produtosDestaque().length === 0) {
+      <p>Nenhum produto em destaque selecionado no momento.</p>
+    } @else {
+      <div class="pf-products-grid">
+        @for (prod of produtosDestaque(); track prod.id) {
+          <article class="pf-product-card">
+            <div class="pf-product-card__media">
+              @if (prod.badge) {
+                <span class="pf-product-card__badge">{{ prod.badge }}</span>
+              }
+              <img
+                [src]="prod.imagens[0] || '/assets/images/placeholder-fitness.jpg'"
+                [alt]="prod.nome"
+              />
+
+              <!-- Swatches de cor -->
+              <!-- @if (prod.coresDisponiveis.length > 0) {
+                <div class="pf-swatches">
+                  @for (cor of prod.coresDisponiveis; track cor.nome) {
+                    <button
+                      type="button"
+                      class="pf-swatch"
+                      [class.active]="prod.corSelecionada === cor.nome"
+                      [style.background-color]="cor.hex"
+                      [title]="cor.nome"
+                      (click)="selecionarCor(prod, cor.nome)">
+                    </button>
+                  }
+                </div>
+              } -->
+            </div>
+
+            <div class="pf-product-card__body">
+              <span class="pf-product-card__category">{{ prod.categoriaNome }}</span>
+              <h3>{{ prod.nome }}</h3>
+
+              <div class="pf-product-card__price">
+                <strong>{{ (prod.precoPromocional ?? prod.precoVenda) | currency:'BRL' }}</strong>
+                @if (prod.precoPromocional) {
+                  <del>{{ prod.precoVenda | currency:'BRL' }}</del>
+                }
+              </div>
+
+              <!-- Tamanhos / Numeração -->
+              @if (prod.tamanhosDisponiveis.length > 0) {
+                <div class="pf-sizes">
+                  @for (tam of prod.tamanhosDisponiveis; track tam) {
+                    <button
+                      type="button"
+                      class="pf-size-pill"
+                      [class.active]="prod.tamanhoSelecionado === tam"
+                      (click)="selecionarTamanho(prod, tam)">
+                      {{ tam }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <div class="pf-product-card__actions">
+                <a [routerLink]="['/produto', prod.slug]" class="pf-btn-card pf-btn-card--outline">
+                  Detalhes
+                </a>
+                <button type="button" class="pf-btn-card pf-btn-card--solid" (click)="comprarRapido(prod)">
+                  Comprar
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- 4. CATEGORIAS POWERFITNESS -->
+  <section class="pf-container pf-section pf-categories-section">
+    <div class="pf-section__header">
+      <div>
+        <span class="pf-eyebrow">NAVEGUE POR ESTILO</span>
+        <h2>Categorias PowerFitness</h2>
+      </div>
+    </div>
+
+    <div class="pf-categories-grid">
+      @for (cat of categoriasCards; track cat.slug) {
+        <a routerLink="/catalogo" [queryParams]="{ categoria: cat.slug }" class="pf-category-card">
+          <img [src]="cat.imagem" [alt]="cat.titulo" />
+          <div class="pf-category-card__gradient"></div>
+          <div class="pf-category-card__footer">
+            <div>
+              <span>{{ cat.subtitulo }}</span>
+              <h3>{{ cat.titulo }}</h3>
+            </div>
+            <span class="pf-category-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+</main>

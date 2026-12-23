@@ -1,0 +1,68 @@
+<footer class="pf-footer">
+  <div class="pf-container pf-footer__grid">
+    <div>
+      <div class="pf-footer__brand">
+        <span class="pf-footer__badge font-editorial">PF</span>
+        <strong>PF • POWER FITNESS</strong>
+      </div>
+      <p class="pf-footer__desc">
+        Moda fitness premium. Performance, tecnologia têxtil e sofisticação desenhadas para acompanhar cada movimento da sua evolução.
+      </p>
+      <div class="pf-footer__pills">
+        <span>PIX instantâneo</span>
+        <span>Até 6x sem juros</span>
+      </div>
+    </div>
+
+    <div>
+      <h4>NAVEGAÇÃO</h4>
+      <ul>
+        <li><a routerLink="/">Página Inicial</a></li>
+        <li><a routerLink="/catalogo">Catálogo Completo</a></li>
+        <li><a routerLink="/catalogo" [queryParams]="{ destaque: true }">Lançamento Sculpt Plum</a></li>
+        <li><a routerLink="/minha-conta">Rastrear Pedido</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>ATENDIMENTO &amp; LGPD</h4>
+      <ul>
+        <li>Seg a Sex • 09h às 18h</li>
+        <li>contato@powerfitness.com.br</li>
+        <li>Trocas e Devoluções em até 30 dias</li>
+        <li><a routerLink="/privacidade">Política de Privacidade (LGPD)</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>CLUBE POWERFITNESS</h4>
+      <p class="pf-footer__club-text">
+        Ganhe 10% OFF na primeira compra com o cupom <strong>POWER10</strong>.
+      </p>
+      <form class="pf-footer__newsletter" (ngSubmit)="assinarClube()">
+        <input
+          type="email"
+          name="emailClube"
+          [ngModel]="emailClube()"
+          (ngModelChange)="emailClube.set($event)"
+          placeholder="Seu melhor e-mail"
+          required
+        />
+        <button type="submit">Assinar</button>
+      </form>
+      @if (inscrito()) {
+        <small class="pf-footer__feedback">
+          Pronto! Use o cupom <strong>POWER10</strong> na sua primeira compra.
+        </small>
+      } @else if (mensagemErro()) {
+        <small class="pf-footer__feedback pf-footer__feedback--error">
+          {{ mensagemErro() }}
+        </small>
+      }
+    </div>
+  </div>
+
+  <div class="pf-footer__bottom">
+    © 2026 PowerFitness Comércio Eletrônico Ltda. Todos os direitos reservados • Ambiente Seguro SSL
+  </div>
+</footer>
