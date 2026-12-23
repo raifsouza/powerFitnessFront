@@ -82,6 +82,40 @@
     }
   }
 
+  &__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  &__social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #FAF7F8;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: #F2DCE4;
+      color: #F2DCE4;
+      transform: translateY(-1px);
+    }
+
+    &--whatsapp:hover {
+      border-color: rgba(37, 211, 102, 0.65);
+      color: #25d366;
+    }
+  }
+
   &__newsletter {
     display: flex;
     gap: 8px;
@@ -101,38 +135,6 @@
         color: rgba(250, 247, 248, 0.55);
       }
     }
-
-    .pf-footer__socials {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 1rem;
-}
-
-.pf-footer__social-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: inherit;
-  text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.35);
-    transform: translateY(-1px);
-  }
-
-  &--whatsapp:hover {
-    border-color: rgba(37, 211, 102, 0.6);
-    color: #25d366;
-  }
-}
 
     button {
       height: 40px;
