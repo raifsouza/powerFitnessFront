@@ -64,13 +64,13 @@ export class HomeComponent implements OnInit {
 
 
   readonly diferenciais = [
+    // {
+    //   titulo: 'PAGAMENTO VIA PIX',
+    //   subtitulo: 'Aprovação imediata e 5% OFF extra',
+    //   icone: 'pix'
+    // },
     {
-      titulo: 'PAGAMENTO VIA PIX',
-      subtitulo: 'Aprovação imediata e 5% OFF extra',
-      icone: 'pix'
-    },
-    {
-      titulo: 'CARTÃO EM ATÉ 6X',
+      titulo: 'CARTÃO EM ATÉ 3x',
       subtitulo: 'Parcelamento sem juros no checkout',
       icone: 'cartao'
     },
