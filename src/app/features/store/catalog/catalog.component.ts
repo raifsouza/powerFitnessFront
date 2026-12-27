@@ -49,7 +49,7 @@ export class CatalogComponent implements OnInit {
     {
       slug: 'calcados-femininos',
       label: 'Calçados Femininos',
-      slugsEquivalentes: ['calcados-femininos', 'calcados-fitness', 'calcados']
+      slugsEquivalentes: ['calcados-femininos', 'calcados-fitness', 'calcados', 'calcado', 'tenis']
     },
     {
       slug: 'acessorios',
@@ -85,9 +85,13 @@ export class CatalogComponent implements OnInit {
       if (precoEfetivo > maxPreco) return false;
 
       if (catSlug !== 'todos' && catObj) {
-        const pSlug = (p.categoriaSlug || '').toLowerCase();
-        const pNome = (p.categoriaNome || '').toLowerCase();
-        const bateu = catObj.slugsEquivalentes.some(s => pSlug.includes(s) || pNome.includes(s.replace('-', ' ')));
+        const pSlug = this.normalizar(p.categoriaSlug || '');
+        const pNome = this.normalizar(p.categoriaNome || '');
+        const bateu = catObj.slugsEquivalentes.some(s => {
+        const sNorm = this.normalizar(s);
+        const sEspaco = sNorm.replace(/-/g, ' ');
+            return pSlug.includes(sNorm) || pNome.includes(sEspaco);
+        });
         if (!bateu) return false;
       }
 
@@ -149,6 +153,14 @@ export class CatalogComponent implements OnInit {
     this.termoBusca.set('');
     this.ordenacao.set('destaques');
   }
+
+  private normalizar(texto: string): string {
+  return (texto || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // remove acentos e cedilha (ç -> c)
+    .trim();
+}
 
   comprarVariacaoInicial(produto: ProdutoResponse): void {
     const primeira = produto.variacoes.find(v => v.ativo) || produto.variacoes[0];
