@@ -24,6 +24,7 @@ export class CatalogComponent implements OnInit {
   private readonly catalogService = inject(CatalogService);
   private readonly cartService = inject(CartService);
   private readonly route = inject(ActivatedRoute);
+  
 
   todosProdutos = signal<ProdutoResponse[]>([]);
   categoriaSelecionada = signal<string>('todos');
@@ -75,7 +76,9 @@ export class CatalogComponent implements OnInit {
     const busca = this.termoBusca().trim().toLowerCase();
     const ordem = this.ordenacao();
 
-    const catObj = this.categoriasFiltro.find(c => c.slug === catSlug);
+    const catObj = this.categoriasFiltro.find(
+    c => c.slug === catSlug || c.slugsEquivalentes.includes(catSlug)
+    );
 
     let lista = this.todosProdutos().filter(p => {
       const precoEfetivo = p.precoPromocional ?? p.precoVenda;
@@ -114,20 +117,29 @@ export class CatalogComponent implements OnInit {
     return lista;
   });
 
-  ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
-      if (params['categoria']) {
-        this.categoriaSelecionada.set(params['categoria']);
-      }
-      if (params['q']) {
-        this.termoBusca.set(params['q']);
-      }
-    });
+ ngOnInit(): void {
+  this.route.queryParams.subscribe(params => {
+    if (params['categoria']) {
+      const catParam = String(params['categoria']).toLowerCase();
+      const encontrada = this.categoriasFiltro.find(
+        c => c.slug === catParam || c.slugsEquivalentes.includes(catParam)
+      );
+      this.categoriaSelecionada.set(encontrada ? encontrada.slug : catParam);
+    } else {
+      this.categoriaSelecionada.set('todos');
+    }
 
-    this.catalogService.listarProdutos().subscribe({
-      next: (produtos) => this.todosProdutos.set(produtos)
-    });
-  }
+    if (params['q']) {
+      this.termoBusca.set(params['q']);
+    } else {
+      this.termoBusca.set('');
+    }
+  });
+
+  this.catalogService.listarProdutos().subscribe({
+    next: (produtos) => this.todosProdutos.set(produtos)
+  });
+}
 
   limparFiltros(): void {
     this.categoriaSelecionada.set('todos');

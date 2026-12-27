@@ -2,16 +2,16 @@
   <div class="pf-container pf-navbar__inner">
     <!-- Marca -->
     <a routerLink="/" class="pf-brand">
-      <span class="pf-brand__badge font-editorial">PF</span>
+      <img class="icone" [src]="'/assets/icone.jpeg'"/>
       <span class="pf-brand__text">PF <span class="pf-brand__dot">•</span> POWER FITNESS</span>
     </a>
 
     <!-- Navegação -->
     <nav class="pf-nav-links" aria-label="Categorias principais">
-      <a routerLink="/catalogo" [queryParams]="{ destaque: true }" routerLinkActive="active">Novidades</a>
-      <a routerLink="/catalogo" [queryParams]="{ categoria: 'roupas-fitness' }" routerLinkActive="active">Feminino</a>
-      <a routerLink="/catalogo" [queryParams]="{ categoria: 'calcados-fitness' }" routerLinkActive="active">Calçados</a>
-      <a routerLink="/catalogo" [queryParams]="{ categoria: 'acessorios-fitness' }" routerLinkActive="active">Acessórios</a>
+      <a routerLink="/catalogo" [queryParams]="{ destaque: true }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Novidades</a>
+      <a routerLink="/catalogo" [queryParams]="{ categoria: 'roupas-femininas' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Roupas</a>
+      <a routerLink="/catalogo" [queryParams]="{ categoria: 'calcas' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Calças</a>
+      <a routerLink="/catalogo" [queryParams]="{ categoria: 'acessorios' }" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Acessórios</a>
     </nav>
 
     @if (isAdmin()) {
